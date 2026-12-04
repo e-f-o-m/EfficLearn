@@ -60,7 +60,7 @@ export class CardsService {
     this.groups = groups.data;
   }
 
-  setPosGroup(idGroup?: number): void {
+  setPosGroup(idGroup?: number|null): void {
     this.currentGroupPos = this.groups.findIndex(res=>res.group_id == idGroup);
   }
 
