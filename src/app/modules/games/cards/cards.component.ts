@@ -15,6 +15,7 @@ import { IndexeddbService } from 'src/app/core/services/indexeddb/indexeddb.serv
 import { ToastService } from 'src/app/core/services/toast/toast.service';
 import { IAlert } from 'src/app/shared/modals/alert/alert.component';
 import { CardsModeComponent } from './cards-mode/cards-mode.component';
+import { LoadingService } from 'src/app/core/services/loading/loading.service';
 
 @Component({
   selector: 'app-trivial',
@@ -58,6 +59,7 @@ export class CardsComponent {
 
   constructor(
     private readonly toastService: ToastService,
+    private readonly loadingService: LoadingService,
     private readonly _indexeddbService: IndexeddbService,
     private readonly _cardsService: CardsService,
     private readonly changeDetectorRef: ChangeDetectorRef,
@@ -89,6 +91,9 @@ export class CardsComponent {
   async getData() {
     if (!this.question_vault_id) throw new Error('Error question_vault_id: ' + this.question_vault_id)
     await this._cardsService.setQuestionsToGroups(this.question_vault_id);
+
+    this._cardsService.setPosGroup(this._localstorageService.groupSelected);
+
     this.groupSelected = this._cardsService.getCurrentGroup()
     this.mode = this._cardsService.mode;
     this.changeDetectorRef.detectChanges();
@@ -127,13 +132,16 @@ export class CardsComponent {
       accept: (_group: Group) => {
         if (!_group) return
         this._cardsService.setPosGroup(_group.group_id);
+        this._localstorageService.groupSelected = _group.group_id!;
         this.groupSelected = this._cardsService.getCurrentGroup();
-        this.startGame();
-
-        this.toastService.setToast({ type: 's', timeS: 1.5, title: "Grupo seleccionado", message: _group.name });
+        setTimeout(() => {
+          this.startGame();
+          this.toastService.setToast({ type: 's', timeS: 1.5, title: "Grupo seleccionado", message: _group.name });
+        }, 250);
         this.groupModal = undefined;
       }, cancel: () => {
         this.groupModal = undefined
+        this.changeDetectorRef.detectChanges();
       }
     }
   }
@@ -190,10 +198,23 @@ export class CardsComponent {
       await speak(this.groupSelected.questions[this.posItem].entry_b!, "es-ES")
     }
   }
+
+  //Play, pause game
   async startPause() {
     if (!this.groupSelected?.questions) { return };
 
     this.isStart = !this.isStart;
+
+    if(!this.isStart){
+      this.isEntableToggle = true;
+      this.reviewed = false;
+      this.isDragging = false;
+      this.
+      loadingService.setPorcent(0);
+      this.changeDetectorRef.detectChanges();
+      return;
+    }
+
     while (this.isStart) {
       if (this.timeS < 0.5) {
         this.isStart = false; return
@@ -208,9 +229,7 @@ export class CardsComponent {
       //esperar tiempo seleccionado
 
       await this.sleep(this.timeS * (1000 - accelerateTime));
-      if (!this.isStart) {
-        return
-      };
+      if (!this.isStart) { this.loadingService.setPorcent(null); return; };
 
       //voltear tarjeta
       this.isEntableToggle = true;
@@ -220,6 +239,7 @@ export class CardsComponent {
       if (this.speack) {
         //pronunciar en español
         await speak(this.groupSelected.questions[this.posItem].entry_b!, "es-ES")
+        if (!this.isStart) { this.loadingService.setPorcent(null); return; };
       }
       //esperar
       await this.sleep(this.timeS * (800 - accelerateTime));
@@ -227,16 +247,18 @@ export class CardsComponent {
       this.toggleCard()
       this.changeDetectorRef.detectChanges();
       //voltear esperar
-      if (!this.isStart) { return };
+      if (!this.isStart) { this.loadingService.setPorcent(null); return; };
 
       await this.sleep(this.timeS * 180);
       this.isDragging = true;
 
       this.setTransform(50, -this.frame.nativeElement.clientHeight * 1.2, 30, 280);
+      if (!this.isStart) { this.loadingService.setPorcent(null); return; };
+
       await this.sleep(180);
       this.changeItem(1)
       this.setTransform(0, 0, 0, 180);
-
+      this.loadingService.setPorcent(null);
       this.changeDetectorRef.detectChanges();
     }
   }
@@ -349,11 +371,11 @@ export class CardsComponent {
     if (this.isEntableToggle) {
       this.isFront = !this.isFront
     }
-    
     if (!this.groupSelected?.questions) { return };
     if (!this.reviewed) {
       if (this.speack) {
         //pronunciar ingles
+        this.reviewed = true;
         await speak(this.groupSelected.questions[this.posItem].entry_b!, "es-ES")
       }
     }

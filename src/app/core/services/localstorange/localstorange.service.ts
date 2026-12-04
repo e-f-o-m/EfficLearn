@@ -18,6 +18,13 @@ export class LocalstorageService {
   set gameSelected(name: string) {
     localStorage.setItem('game-selected', name)
   }
+
+  get groupSelected(): number | null {
+    return Number(localStorage.getItem('group-selected')) || null
+  }
+  set groupSelected(group_id: number) {
+    localStorage.setItem('group-selected', group_id.toString())
+  }
  
   getGameSelected(): string|null {
     return localStorage.getItem('game-selected')
