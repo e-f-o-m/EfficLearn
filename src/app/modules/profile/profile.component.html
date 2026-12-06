@@ -152,10 +152,10 @@
             <!-- Estado de conexión -->
             <div class="flex items-center justify-between p-4 bg-gray-900/40 rounded-lg">
               <div class="flex items-center space-x-3">
-                <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div>
-                <span class="text-sm">Conectado</span>
+                <div class="w-3 h-3 rounded-full" [ngClass]="isLogin ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'"></div>
+                <span class="text-sm">{{isLogin ? 'Conectado' : 'Sin sesión'}}</span>
               </div>
-              <span class="text-xs text-gray-400">En línea</span>
+              <span class="text-xs text-gray-400">{{isLogin ? 'En línea' : 'Invitado'}}</span>
             </div>
           </div>
         </div>
@@ -166,7 +166,7 @@
     <div class="mt-12 pt-8 border-t border-gray-800 text-center">
       <p class="text-gray-400 text-sm">
         ¿Necesitas ayuda? 
-        <a href="#" class="text-emerald-400 hover:text-emerald-300 transition-colors duration-200 ml-1">
+        <a routerLink="/contact" class="text-emerald-400 hover:text-emerald-300 transition-colors duration-200 ml-1">
           Contacta con soporte
         </a>
       </p>
