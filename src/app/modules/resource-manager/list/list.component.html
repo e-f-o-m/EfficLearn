@@ -6,64 +6,69 @@
         </div>
 
         <div class="buttons_actions sm:ml-12 ml-4">
-            <div class="bg-[#1a6342] w-11 h-11 rounded-xl p-1 cursor-pointer hover:contrast-[1.1]" (click)="add()">
-                <img class="invert" src="/add.svg" alt="">
-            </div>
+            <button type="button" title="Nueva lista" aria-label="Nueva lista"
+                class="bg-[#1a6342] hover:bg-[#237c54] w-11 h-11 rounded-xl p-2 cursor-pointer transition-all hover:scale-105"
+                (click)="add()">
+                <img class="invert w-full h-full" src="/add.svg" alt="Nueva lista">
+            </button>
         </div>
         <br>
     </div>
 
-    <div class="w-full sm:p-8 flex justify-around flex-wrap gap-8 sm:-mt-16">
+    <div class="w-full px-3 sm:p-8 flex justify-around flex-wrap gap-6 sm:gap-8 sm:-mt-16">
         @if (question_vaults.length>0) {
         @for (item of question_vaults; track item.question_vault_id) {
-        <div class="w-[500px] text-white rounded-2xl bg-[#024E40] relative
-        border-[#00827A] border-2 overflow-hidden
-        shadow-2xl m-2
+        <div class="w-full max-w-[500px] text-white rounded-2xl bg-[#024E40] relative
+        border-[#00827A] hover:border-emerald-400/70 border-2 overflow-hidden
+        shadow-2xl transition-colors duration-200
         ">
         <div class="absolute z-20 top-0 left-0 h-full w-full bg-cover bg-no-repeat bg-[url('/backgrounds/background.svg')] opacity-10 pointer-events-none
         "></div>
 
-            <header class=" rounded-t-2xl flex flex-row px-7 pt-6 pb-3 gap-4">
+            <header class="rounded-t-2xl flex flex-row items-center px-6 sm:px-7 pt-6 pb-3 gap-4">
                 <img src="/basic-db.svg" alt="">
-                <h3 class="text-2xl cursor-pointer min-w-3" (click)="renameList(item)">{{item?.name}}</h3>
+                <h3 class="text-xl sm:text-2xl font-semibold cursor-pointer hover:text-emerald-300 transition-colors truncate" title="Renombrar lista" (click)="renameList(item)">{{item?.name}}</h3>
             </header>
 
-            <section class="inline-flex justify-around p-4
+            <section class="flex flex-wrap sm:flex-nowrap justify-around items-center p-4 sm:p-5 gap-4
                 bg-[url('/backgrounds/card-resource.svg')] bg-cover bg-no-repeat
-                w-[105%]
-                -ml-[11px]
-                sm:-mb-[11px]
-                -mb-[17px]
             ">
                 <div class="w-fit p-1.5">
                     <app-porcent-chart [data]="{value: item?.completed, goal: (item?.quantity||0)}"></app-porcent-chart>
-                    <div class="w-full text-center text-green-200 mt-1.5 mb-2.5">Completados</div>
+                    <div class="w-full text-center text-green-200 text-sm mt-1.5 mb-1">Completados</div>
                 </div>
 
-                <div class="flex gap-3 select-none flex-wrap items-center mb-5 self-center
-                    ">
-                    <a class="w-14 h-14 p-3 block bg-[#255038] rounded-2xl"  (click)="addQuestionToList(item)">
-                        <img class="invert cursor-pointer" src="/add.svg" alt="">
+                <div class="flex gap-3 select-none flex-wrap items-center justify-center">
+                    <button type="button" title="Agregar pregunta" aria-label="Agregar pregunta"
+                        class="w-13 h-13 p-3 bg-[#255038] hover:bg-[#2f6848] hover:scale-105 transition-all rounded-2xl cursor-pointer"
+                        (click)="addQuestionToList(item)">
+                        <img class="invert w-full h-full" src="/add.svg" alt="Agregar pregunta">
+                    </button>
+                    <button type="button" title="Eliminar lista" aria-label="Eliminar lista"
+                        class="w-13 h-13 p-3 bg-[#255038] hover:bg-red-900/70 hover:scale-105 transition-all rounded-2xl cursor-pointer"
+                        (click)="deleteList(item)">
+                        <img class="w-full h-full" src="/delete.svg" alt="Eliminar lista">
+                    </button>
+                    <a title="Ver y editar preguntas" aria-label="Ver y editar preguntas"
+                        class="w-13 h-13 p-3 block bg-[#255038] hover:bg-[#2f6848] hover:scale-105 transition-all rounded-2xl cursor-pointer"
+                        [routerLink]="'edit/'+item.question_vault_id">
+                        <img class="invert w-full h-full" src="/eye.svg" alt="Ver lista">
                     </a>
-                    <a class="w-14 h-14 p-3 block bg-[#255038] rounded-2xl" (click)="deleteList(item)">
-                        <img class="cursor-pointer" src="/delete.svg" alt="">
-                    </a>
-                    <a class="w-14 h-14 p-3 block bg-[#255038] rounded-2xl" [routerLink]="'edit/'+item.question_vault_id">
-                        <img class="invert cursor-pointer" src="/eye.svg" alt="">
-                    </a>
-                    <a class="w-14 h-14 p-4 block bg-[#255038] rounded-2xl"  (click)="play(item)">
-                        <img class="invert cursor-pointer" src="/play.svg" alt="">
-                    </a>
+                    <button type="button" title="Practicar lista" aria-label="Practicar lista"
+                        class="w-13 h-13 p-3.5 bg-[#255038] hover:bg-emerald-700 hover:scale-105 transition-all rounded-2xl cursor-pointer"
+                        (click)="play(item)">
+                        <img class="invert w-full h-full" src="/play.svg" alt="Practicar">
+                    </button>
                 </div>
             </section>
 
         </div>
         }
         }@else{
-            <div class="w-[500px] text-stone-400 rounded-2xl bg-[#1B302B]/50 p-4 text-center border-green-300/20 border-2 border-dashed">
-                <p>No has creado ninguna lista aún.</p>
-                <p>Haz clic aquí para usar una lista de ejemplo.</p>
-                <button class="btn text-stone-300 p-2 bg-green-800 rounded-xl mt-3"
+            <div class="w-full max-w-[500px] text-stone-300 rounded-2xl bg-[#1B302B]/50 p-6 text-center border-green-300/20 border-2 border-dashed">
+                <p class="font-medium">No has creado ninguna lista aún.</p>
+                <p class="text-sm text-stone-400 mt-1">Haz clic aquí para usar una lista de ejemplo.</p>
+                <button class="btn text-white px-4 py-2 bg-emerald-700 hover:bg-emerald-600 transition-colors rounded-xl mt-4 cursor-pointer"
                 (click)="freeResource()">Usar lista de ejemplo</button>
             </div>
         }
