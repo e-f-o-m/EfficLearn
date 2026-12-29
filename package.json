@@ -48,7 +48,7 @@
   },
   "pnpm": {
     "overrides": {
-      "tar": ">=8.0.2",
+      "tar": "^8.1.4",
       "@grpc/grpc-js": ">=1.13.6",
       "glob": ">=14.0.6",
       "minimatch": ">=11.0.8",
